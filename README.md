@@ -4,7 +4,7 @@ Tarayıcıda çalışan tek sayfalık PDF aracı. PDF, JPG, PNG, WEBP, DOCX, TXT
 
 **Dosyalar bilgisayarından çıkmaz.** Her şey tarayıcında çalışır, sunucuya hiçbir şey gönderilmez.
 
-**Kullan:** https://alicaneren-ll.github.io/pdf/
+**Kullan:** https://alicaneren-ll.github.io/pdf-birlestirici/
 
 Yerelde: `index.html` dosyasını tarayıcıda aç. Kurulum gerekmez.
 
