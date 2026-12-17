@@ -3,40 +3,61 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sayfa — PDF birleştir, çevir, oku</title>
+<title>Zımba — sırala, çevir, zımbala</title>
+<script>(function(){try{var m=localStorage.zimbaTheme;if(m==='dark'||m==='light')document.documentElement.dataset.theme=m}catch(e){}})()</script>
 <style>
+/* yazı tipleri yerel dosyadır (fonts/): sayfa çevrimdışı çalışır, hiçbir istek dışarı gitmez */
+@font-face{font-family:"Pirata One";src:url(fonts/PirataOne-Regular.ttf) format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Roboto";src:url(fonts/Roboto-VF.ttf) format("truetype");font-weight:100 900;font-stretch:75% 100%;font-display:swap}
+/* aynı değişken dosyadan dar kesim: genişlik ekseni 75'e sabit */
+@font-face{font-family:"Roboto Condensed";src:url(fonts/Roboto-VF.ttf) format("truetype");font-weight:100 900;font-stretch:75% 75%;font-display:swap}
 :root{
   --bg:#ece6d8; --surface:#f7f3ea; --ink:#1c1a16; --muted:#625d51; --line:#cfc7b3;
   --accent:#cf3f24; --accent-ink:#fff; --sheet:#fffdf8;
-  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
-  --ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --blackletter:"Pirata One","Old English Text MT",serif;
+  --ui:"Roboto",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --head:"Roboto Condensed","Roboto",system-ui,sans-serif;
+  --label:"Roboto Condensed","Roboto",system-ui,sans-serif;
+  color-scheme:light;
 }
+/* tema: kayıtlı seçim yoksa sistem tercihi, varsa data-theme kazanır */
 @media (prefers-color-scheme:dark){
-  :root{--bg:#17150f;--surface:#211e16;--ink:#efe9da;--muted:#a39c89;--line:#3a352a}
+  :root:not([data-theme=light]){--bg:#17150f;--surface:#211e16;--ink:#efe9da;--muted:#a39c89;--line:#3a352a;color-scheme:dark}
 }
+:root[data-theme=dark]{--bg:#17150f;--surface:#211e16;--ink:#efe9da;--muted:#a39c89;--line:#3a352a;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--ui);display:flex;flex-direction:column}
-button,input,select{font:inherit;color:inherit}
-header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:18px 28px 10px}
-.brand{font:italic 700 34px/1 var(--serif);letter-spacing:-.02em}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--ui);letter-spacing:-.015em;display:flex;flex-direction:column}
+button,input,select{font:inherit;color:inherit;letter-spacing:inherit}
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px;padding:18px 28px 10px}
+.hdr-right{display:flex;align-items:center;gap:12px;margin-left:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:4px 9px;cursor:pointer;font:600 13px var(--label);color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.iconbtn{display:grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink);cursor:pointer}
+.iconbtn:hover{border-color:var(--ink)}
+.iconbtn svg{width:16px;height:16px}
+#theme .sun{display:none}
+#theme.dark .sun{display:block}
+#theme.dark .moon{display:none}
+.seg button:focus-visible,.iconbtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.brand{font:400 54px/1 var(--blackletter);letter-spacing:0}
 .brand i{color:var(--accent);font-style:normal}
-.tag{font:12px var(--mono);color:var(--muted);letter-spacing:.04em}
-.count{font:13px var(--mono);color:var(--muted)}
+.tag{font:500 14px var(--label);color:var(--muted);letter-spacing:-.01em}
+.count{font:500 14px var(--label);color:var(--muted)}
 
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 28px;border-block:1px solid var(--line);background:var(--surface);position:sticky;top:0;z-index:5}
 .bar[hidden]{display:none}
 .bar .sp{flex:1}
-.btn{border:1px solid var(--line);background:transparent;border-radius:6px;padding:7px 12px;cursor:pointer;white-space:nowrap}
+.btn{font:500 15px var(--label);letter-spacing:-.01em;border:1px solid var(--line);background:transparent;border-radius:6px;padding:7px 12px;cursor:pointer;white-space:nowrap}
 .btn:hover:not(:disabled){border-color:var(--ink)}
 .btn:disabled{opacity:.4;cursor:default}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
 .btn.primary:hover:not(:disabled){filter:brightness(1.08);border-color:var(--accent)}
-.bar label{font:12px var(--mono);color:var(--muted);display:flex;align-items:center;gap:6px}
+.bar label{font:500 14px var(--label);color:var(--muted);display:flex;align-items:center;gap:6px}
 .bar input[type=text],.bar input[type=text]{width:170px}
 .selact{display:contents}
-.selN{font:12px var(--mono);color:var(--muted);padding:0 4px}
+.selN{font:500 14px var(--label);color:var(--muted);padding:0 4px}
 .btn.quiet{border-color:transparent;color:var(--muted)}
 .btn.quiet:hover:not(:disabled){border-color:var(--line)}
 .opts{display:contents}
@@ -60,9 +81,9 @@ header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;
 main{flex:1;overflow:auto;padding:24px 28px 60px}
 .drop{max-width:760px;margin:6vh auto 0;text-align:center;padding:64px 32px;border:2px dashed var(--ink);border-radius:4px;
   box-shadow:8px 8px 0 var(--line);background:var(--surface)}
-.drop h2{font:italic 700 40px/1.1 var(--serif);margin:0 0 12px}
+.drop h2{font:600 46px/1.05 var(--head);letter-spacing:-.035em;margin:0 0 12px}
 .drop p{margin:6px 0;color:var(--muted)}
-.drop .fmts{font:13px var(--mono);letter-spacing:.06em;color:var(--ink)}
+.drop .fmts{font:500 15px var(--label);letter-spacing:-.01em;color:var(--ink)}
 .drop .btn{margin-top:22px;padding:11px 22px;font-size:16px}
 
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:22px 18px}
@@ -74,34 +95,35 @@ main{flex:1;overflow:auto;padding:24px 28px 60px}
   box-shadow:0 1px 0 rgba(0,0,0,.08),0 6px 14px -6px rgba(40,30,10,.35);border-radius:2px;outline:2px solid transparent;outline-offset:2px;transition:outline-color .12s}
 .sheet img{max-width:100%;max-height:100%;display:block;pointer-events:none}
 .sheet.wait{background:repeating-linear-gradient(135deg,var(--sheet) 0 8px,#f0eadb 8px 16px)}
-.meta{display:flex;gap:8px;align-items:baseline;margin-top:8px;font:12px var(--mono);color:var(--muted)}
+.meta{display:flex;gap:8px;align-items:baseline;margin-top:8px;font:500 14px var(--label);color:var(--muted)}
 .no{color:var(--ink);font-weight:700}
 .fn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;flex:1}
 .fn:hover{color:var(--accent);text-decoration:underline}
-.chk{position:absolute;top:8px;left:8px;width:30px;height:30px;padding:0;border-radius:9px;border:2.5px solid #1c1a16;background:rgba(255,253,248,.96);color:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.35);transition:background .12s,border-color .12s}
-.chk svg{width:18px;height:18px;opacity:0;transition:opacity .12s}
+.thumb{position:relative}
+.chk{position:absolute;top:6px;left:6px;width:24px;height:24px;padding:0;border-radius:7px;border:2px solid #1c1a16;background:rgba(255,253,248,.96);color:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 1px 5px rgba(0,0,0,.35);transition:background .12s,border-color .12s}
+.chk svg{width:14px;height:14px;opacity:0;transition:opacity .12s}
 .chk:hover{border-color:var(--accent);background:#fff}
-.card.sel .chk{background:var(--accent);border-color:#fff;box-shadow:0 0 0 2.5px var(--accent),0 2px 8px rgba(0,0,0,.35)}
+.card.sel .chk{background:var(--accent);border-color:#fff;box-shadow:0 0 0 2px var(--accent),0 1px 5px rgba(0,0,0,.35)}
 .card.sel .chk svg{opacity:1}
 .card.sel .sheet{outline:3.5px solid var(--accent);outline-offset:3px}
 .card.sel .no{background:var(--accent);color:#fff;padding:0 6px;border-radius:3px}
-.tools{position:absolute;top:8px;right:8px;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(28,26,22,.94);box-shadow:0 2px 10px rgba(0,0,0,.4)}
-.tools button{width:28px;height:28px;padding:0;border:0;border-radius:50%;background:transparent;color:#fff;cursor:pointer;display:grid;place-items:center;transition:background .12s}
-.tools button svg{width:16px;height:16px}
+.tools{position:absolute;left:6px;bottom:6px;display:flex;align-items:center;gap:1px;padding:2px;border-radius:999px;background:rgba(28,26,22,.94);box-shadow:0 1px 6px rgba(0,0,0,.4)}
+.tools button{width:24px;height:24px;padding:0;border:0;border-radius:50%;background:transparent;color:#fff;cursor:pointer;display:grid;place-items:center;transition:background .12s}
+.tools button svg{width:12px;height:12px}
 .tools button:hover{background:rgba(255,255,255,.2)}
 .tools button[data-a=del]:hover{background:var(--accent)}
-.tools i{width:1px;height:16px;background:rgba(255,255,255,.28)}
+.tools i{width:1px;height:12px;background:rgba(255,255,255,.28)}
 .tools button:disabled{opacity:.35;cursor:default}
 .tools button:disabled:hover{background:transparent}
 .chk:focus-visible,.tools button:focus-visible{outline:3px solid #fff;outline-offset:1px;box-shadow:0 0 0 5px var(--accent)}
 .sheet:focus-visible,.fn:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 
-#veil{position:fixed;inset:0;display:none;place-items:center;background:rgba(207,63,36,.9);color:#fff;font:italic 700 44px var(--serif);z-index:30;pointer-events:none}
+#veil{position:fixed;inset:0;display:none;place-items:center;background:rgba(207,63,36,.9);color:#fff;font:600 48px var(--head);letter-spacing:-.03em;z-index:30;pointer-events:none}
 body.dropping #veil{display:grid}
 
 #viewer{position:fixed;inset:0;background:rgba(20,18,12,.94);display:none;flex-direction:column;z-index:20;color:#efe9da}
 #viewer.on{display:flex}
-#viewer .vbar{display:flex;gap:8px;align-items:center;justify-content:center;padding:10px;font:13px var(--mono)}
+#viewer .vbar{display:flex;gap:8px;align-items:center;justify-content:center;padding:10px;font:500 15px var(--label)}
 #viewer .btn{color:#efe9da;border-color:#5a5446}
 #viewer .btn:hover:not(:disabled){border-color:#efe9da}
 #vscroll{flex:1;overflow:auto;display:grid;place-items:center;padding:12px}
@@ -111,21 +133,21 @@ body.dropping #veil{display:grid}
   font-size:14px;max-width:min(560px,90vw);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
 #toast.on{opacity:1}
 #toast.act{pointer-events:auto}
-#toast .btn{margin-left:12px;padding:3px 10px;color:inherit;border-color:currentColor}
-#busy{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.35);z-index:35;color:#fff;font:16px var(--mono)}
+#toast .btn{margin-left:12px;padding:3px 10px;font-size:14px;color:inherit;border-color:currentColor}
+#busy{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.35);z-index:35;color:#fff;font:16px var(--label)}
 #busy.on{display:grid}
 
 /* baskı düzeni */
 .adv{margin:0 0 14px}
-.adv summary{cursor:pointer;font:13px var(--mono);color:var(--muted);width:max-content}
+.adv summary{cursor:pointer;font:500 15px var(--label);color:var(--muted);width:max-content}
 .pop{max-width:520px;margin-top:8px;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:12px 14px}
 .pop label{display:flex;gap:8px;align-items:center;padding:3px 0;font:14px var(--ui);color:var(--ink);cursor:pointer}
-.pop .note{font-size:12px;color:var(--muted);margin:8px 0 0}
+.pop .note{font-size:13px;color:var(--muted);margin:8px 0 0}
 .pop .btn{margin-top:8px;width:100%}
 [hidden]{display:none!important}
-#sheets h3{font:italic 700 22px var(--serif);margin:24px 0 10px}
+#sheets h3{font:600 24px var(--head);letter-spacing:-.03em;margin:24px 0 10px}
 #sheets h3:first-of-type{margin-top:4px}
-#sheets .info{font:13px var(--mono);color:var(--muted);margin:0 0 6px}
+#sheets .info{font:500 15px var(--label);color:var(--muted);margin:0 0 6px}
 #sheets .edit-note{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;color:var(--ink)}
 #sheets .row{display:flex;flex-wrap:wrap;gap:16px 14px}
 .shw{width:170px}.shw.two{width:250px}
@@ -134,7 +156,7 @@ body.dropping #veil{display:grid}
 .half{flex:1;position:relative;min-width:0}
 .sh.two .half+.half{border-left:1px dashed var(--line)}
 .half .sheet{position:absolute;inset:3px;aspect-ratio:auto;box-shadow:none;cursor:default;background:none}
-.cap{font:12px var(--mono);color:var(--muted);margin-top:6px}
+.cap{font:500 14px var(--label);color:var(--muted);margin-top:6px}
 
 /* DOCX / TXT / HTML → PDF için render stili */
 .render-doc{width:180mm;font:11pt/1.5 Calibri,Carlito,Arial,sans-serif;color:#000;background:#fff;word-wrap:break-word}
@@ -147,63 +169,70 @@ body.dropping #veil{display:grid}
 </head>
 <body>
 <header>
-  <div><span class="brand">Sayfa<i>.</i></span> <span class="tag">PDF birleştir, çevir, oku</span></div>
-  <div class="count" id="count"></div>
+  <div><span class="brand">Zımba<i>.</i></span> <span class="tag" data-i18n="tag"></span></div>
+  <div class="hdr-right">
+    <div class="count" id="count"></div>
+    <div class="seg" role="group" data-i18n-aria="langLabel"><button type="button" data-lang="tr" aria-pressed="false">TR</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+    <button class="iconbtn" id="theme" type="button">
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+  </div>
 </header>
 
 <div class="bar" id="bar" hidden>
-  <button class="btn" id="add">+ Dosya ekle</button>
-  <button class="btn" id="all">Hepsini seç</button>
+  <button class="btn" id="add" data-i18n="add"></button>
+  <button class="btn" id="all"></button>
   <span class="selact" id="selact" hidden>
     <span class="selN" id="selN"></span>
-    <button class="btn" id="rot">↻ Döndür</button>
-    <button class="btn" id="del">Sil</button>
-    <button class="btn" id="split">Seçileni ayrı indir</button>
+    <button class="btn" id="rot" data-i18n="rot"></button>
+    <button class="btn" id="del" data-i18n="del"></button>
+    <button class="btn" id="split" data-i18n="split"></button>
   </span>
-  <button class="btn" id="optBtn" aria-expanded="false" aria-controls="opts">Ayarlar</button>
+  <button class="btn" id="optBtn" aria-expanded="false" aria-controls="opts" data-i18n="settings"></button>
   <span class="opts" id="opts">
-  <label>Düzen <select id="lay"><option value="normal">Normal</option><option value="duplex">Arkalı önlü (elle)</option></select></label>
-  <label>Yaprakta <select id="per"><option value="1">1 sayfa</option><option value="2">2 sayfa (yatay)</option></select></label>
-  <label title="Yalnızca bundan sonra eklenen görselleri etkiler">Yeni görseller <select id="imgMode"><option value="a4">A4'e sığdır</option><option value="orig">Orijinal boyut</option></select></label>
+  <label><span data-i18n="layout"></span> <select id="lay"><option value="normal" data-i18n="layNormal"></option><option value="duplex" data-i18n="layDuplex"></option></select></label>
+  <label><span data-i18n="per"></span> <select id="per"><option value="1" data-i18n="per1"></option><option value="2" data-i18n="per2"></option></select></label>
+  <label data-i18n-title="imgTitle"><span data-i18n="img"></span> <select id="imgMode"><option value="a4" data-i18n="imgA4"></option><option value="orig" data-i18n="imgOrig"></option></select></label>
   </span>
-  <button class="btn quiet" id="clear">Temizle</button>
+  <button class="btn quiet" id="clear" data-i18n="clear"></button>
   <span class="sp"></span>
-  <label>Dosya adı <input type="text" id="name" value="birlesik.pdf"></label>
-  <button class="btn primary" id="save">PDF'i indir</button>
+  <label><span data-i18n="fname"></span> <input type="text" id="name" value="birlesik.pdf"></label>
+  <button class="btn primary" id="save" data-i18n="save"></button>
 </div>
 
 <main id="main">
   <section class="drop" id="drop">
-    <h2>Dosyaları buraya bırak</h2>
+    <h2 data-i18n="dropH"></h2>
     <!-- unslop-anything-ignore template-punctuation: gerçek bir biçim listesi -->
     <p class="fmts">PDF · JPG · PNG · WEBP · DOCX · TXT · MD · HTML</p>
-    <p>Hepsi sayfa olarak dizilir. Sırala, döndür, sil, tek PDF yap.</p>
-    <p>Dosyalar bilgisayarından çıkmaz.</p>
-    <button class="btn primary" id="pick">Dosya seç</button>
+    <p data-i18n="dropP1"></p>
+    <p data-i18n="dropP2"></p>
+    <button class="btn primary" id="pick" data-i18n="pick"></button>
   </section>
-    <details id="adv" class="adv" hidden><summary class="btn">Yazıcı ayarı</summary><div class="pop">
-    <p class="note" style="margin:0 0 8px">Önce deneme PDF'ini iki yüze elle yazdır, çıkan kâğıda göre kutuları ayarla. Ayarlar hatırlanır.</p>
-    <button class="btn" id="testPdf">Deneme PDF'i indir (8 sayfa)</button>
-    <label><input type="checkbox" id="pmBack"> İlk baskıda arka yüzler çıksın</label>
-    <label><input type="checkbox" id="pmRev"> Sayfalar ters sırada çıksın (son sayfa önce)</label>
-    <label><input type="checkbox" id="pmRot"> İkinci baskıda sayfayı baş aşağı çevir</label>
-    <label id="pmSwapL"><input type="checkbox" id="pmSwap"> İkinci baskıda sol ve sağ sayfayı değiştir</label>
-    <p class="note">Arka yüz baş aşağı çıktıysa "baş aşağı çevir"i, sol ve sağ ters çıktıysa "sol ve sağı değiştir"i aç. Sıra ters çıktıysa ilk iki kutuyu değiştir.</p>
+    <details id="adv" class="adv" hidden><summary class="btn" data-i18n="printer"></summary><div class="pop">
+    <p class="note" style="margin:0 0 8px" data-i18n="pNote1"></p>
+    <button class="btn" id="testPdf" data-i18n="testBtn"></button>
+    <label><input type="checkbox" id="pmBack"> <span data-i18n="pmBack"></span></label>
+    <label><input type="checkbox" id="pmRev"> <span data-i18n="pmRev"></span></label>
+    <label><input type="checkbox" id="pmRot"> <span data-i18n="pmRot"></span></label>
+    <label id="pmSwapL"><input type="checkbox" id="pmSwap"> <span data-i18n="pmSwap"></span></label>
+    <p class="note" data-i18n="pNote2"></p>
   </div></details>
   <div class="grid" id="grid" hidden></div>
   <div id="sheets" hidden></div>
 </main>
 
 <input type="file" id="file" multiple hidden accept=".pdf,.jpg,.jpeg,.png,.webp,.gif,.bmp,.docx,.txt,.md,.html,.htm">
-<div id="veil">Bırak, ekleyelim</div>
-<div id="busy" role="status" aria-live="polite"><span id="busyTxt">İşleniyor…</span></div>
+<div id="veil" data-i18n="veil"></div>
+<div id="busy" role="status" aria-live="polite"><span id="busyTxt"></span></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<div id="viewer" role="dialog" aria-modal="true" aria-label="Sayfa okuyucu" tabindex="-1">
+<div id="viewer" role="dialog" aria-modal="true" data-i18n-aria="viewer" tabindex="-1">
   <div class="vbar">
-    <button class="btn" id="vprev" title="Önceki sayfa (←)" aria-label="Önceki sayfa">←</button><span id="vpos"></span><button class="btn" id="vnext" title="Sonraki sayfa (→)" aria-label="Sonraki sayfa">→</button>
-    <button class="btn" id="vout" title="Uzaklaştır (−)" aria-label="Uzaklaştır">−</button><span id="vzoom"></span><button class="btn" id="vin" title="Yakınlaştır (+)" aria-label="Yakınlaştır">+</button>
-    <button class="btn" id="vfit" title="Pencereye sığdır">Sığdır</button><button class="btn" id="vrot" title="Döndür (R)" aria-label="Sayfayı döndür">↻</button><button class="btn" id="vclose">Kapat (Esc)</button>
+    <button class="btn" id="vprev" data-i18n-title="vprevT" data-i18n-aria="vprevA">←</button><span id="vpos"></span><button class="btn" id="vnext" data-i18n-title="vnextT" data-i18n-aria="vnextA">→</button>
+    <button class="btn" id="vout" data-i18n-title="voutT" data-i18n-aria="voutA">−</button><span id="vzoom"></span><button class="btn" id="vin" data-i18n-title="vinT" data-i18n-aria="vinA">+</button>
+    <button class="btn" id="vfit" data-i18n-title="vfitT" data-i18n="vfit"></button><button class="btn" id="vrot" data-i18n-title="vrotT" data-i18n-aria="vrotA">↻</button><button class="btn" id="vclose" data-i18n="vclose"></button>
   </div>
   <div id="vscroll"><canvas id="vcanvas"></canvas></div>
 </div>
@@ -220,6 +249,86 @@ const $ = s => document.querySelector(s);
 const state = { files: new Map(), pages: [], seq: 0 };
 let dragId = null;
 
+/* ---------- dil (TR / EN) ve tema ---------- */
+const I18N = {
+  tr: {
+    title: 'Zımba — sırala, çevir, zımbala', tag: 'sırala, çevir, zımbala', langLabel: 'Dil',
+    themeToLight: 'Açık temaya geç', themeToDark: 'Koyu temaya geç',
+    add: '+ Dosya ekle', rot: '↻ Döndür', del: 'Sil', split: 'Seçileni ayrı indir', settings: 'Ayarlar',
+    layout: 'Düzen', layNormal: 'Normal', layDuplex: 'Arkalı önlü (elle)', per: 'Yaprakta', per1: '1 sayfa', per2: '2 sayfa (yatay)',
+    img: 'Yeni görseller', imgTitle: 'Yalnızca bundan sonra eklenen görselleri etkiler', imgA4: "A4'e sığdır", imgOrig: 'Orijinal boyut',
+    clear: 'Temizle', fname: 'Dosya adı', save: "PDF'i indir",
+    dropH: 'Dosyaları buraya bırak', dropP1: 'Hepsi sayfa olarak dizilir. Sırala, döndür, sil, tek PDF yap.', dropP2: 'Dosyalar bilgisayarından çıkmaz.', pick: 'Dosya seç',
+    printer: 'Yazıcı ayarı', pNote1: 'Önce deneme PDF\'ini iki yüze elle yazdır, çıkan kâğıda göre kutuları ayarla. Ayarlar hatırlanır.',
+    testBtn: "Deneme PDF'i indir (8 sayfa)", pmBack: 'İlk baskıda arka yüzler çıksın', pmRev: 'Sayfalar ters sırada çıksın (son sayfa önce)',
+    pmRot: 'İkinci baskıda sayfayı baş aşağı çevir', pmSwap: 'İkinci baskıda sol ve sağ sayfayı değiştir',
+    pNote2: 'Arka yüz baş aşağı çıktıysa "baş aşağı çevir"i, sol ve sağ ters çıktıysa "sol ve sağı değiştir"i aç. Sıra ters çıktıysa ilk iki kutuyu değiştir.',
+    veil: 'Bırak, ekleyelim', viewer: 'Sayfa okuyucu',
+    vprevT: 'Önceki sayfa (←)', vprevA: 'Önceki sayfa', vnextT: 'Sonraki sayfa (→)', vnextA: 'Sonraki sayfa', voutT: 'Uzaklaştır (−)', voutA: 'Uzaklaştır',
+    vinT: 'Yakınlaştır (+)', vinA: 'Yakınlaştır', vfitT: 'Pencereye sığdır', vfit: 'Sığdır', vrotT: 'Döndür (R)', vrotA: 'Sayfayı döndür', vclose: 'Kapat (Esc)',
+    count: (p, f) => `${p} sayfa, ${f} dosya`, selN: n => `${n} seçili`, selAll: 'Hepsini seç', selNone: 'Seçimi kaldır',
+    cSel: 'Seç', cSelA: 'Sayfayı seç', cOpen: 'Sayfayı büyüt', cFile: 'Bu dosyanın tüm sayfalarını seç',
+    toFront: 'Öne al', toFrontA: 'Sayfayı öne al', toEnd: 'Sona al', toEndA: 'Sayfayı sona al', rotT: 'Döndür', rotA: 'Sayfayı döndür', delT: 'Sil', delA: 'Sayfayı sil',
+    pg: 's.', moved: n => `Sayfa ${n}. sıraya taşındı`, removed: n => `${n} sayfa silindi`, undoLbl: 'Geri al (Ctrl+Z)', undone: 'Silme geri alındı',
+    confirmClear: 'Tüm sayfalar listeden kaldırılsın mı?',
+    okFiles: n => `${n} dosya eklendi`, failed: 'Eklenemedi', andMore: n => ` ve ${n} dosya daha`,
+    rPass: 'şifreli PDF; şifresini kaldırıp tekrar dene', rUnsup: 'desteklenmiyor; PDF, JPG, PNG, WEBP, DOCX, TXT, MD ve HTML açılır',
+    rPdf: 'bozuk ya da PDF değil; başka bir kopyasını dene', rDocx: "açılamadı, dosya bozuk olabilir; Word'de yeniden kaydetmeyi dene",
+    rImg: 'görsel okunamadı, dosya bozuk olabilir', rRead: 'okunamadı',
+    preparing: 'PDF hazırlanıyor…', exported: n => `${n} sayfa indirildi`, err: 'Hata: ', pdfDone: 'PDF indirildi', splitSuffix: '-secim.pdf',
+    layNote: 'Baskı düzeni önizlemesi: sayfaları burada döndüremez, silemez ya da sıralayamazsın. ', backEdit: 'Düzenlemeye dön',
+    printHint: (n1, r1, n2, r2) => `Yazdırırken: Baskı 1 → PDF sayfa ${r1}. Desteyi çevirip Baskı 2 → sayfa ${r2}.`,
+    passH: (i, r) => `Baskı ${i} · PDF sayfa ${r}`, sheetH: n => `Yaprak sırası · ${n} yaprak`, srcPage: 'kaynak sayfa ', fileDefault: 'birlesik.pdf'
+  },
+  en: {
+    title: 'Zımba — sort, convert, staple', tag: 'sort, convert, staple', langLabel: 'Language',
+    themeToLight: 'Switch to light theme', themeToDark: 'Switch to dark theme',
+    add: '+ Add files', rot: '↻ Rotate', del: 'Delete', split: 'Download selection', settings: 'Settings',
+    layout: 'Layout', layNormal: 'Normal', layDuplex: 'Double-sided (manual)', per: 'Per sheet', per1: '1 page', per2: '2 pages (landscape)',
+    img: 'New images', imgTitle: 'Only affects images added from now on', imgA4: 'Fit to A4', imgOrig: 'Original size',
+    clear: 'Clear', fname: 'File name', save: 'Download PDF',
+    dropH: 'Drop your files here', dropP1: 'Everything becomes pages. Sort, rotate, delete, make one PDF.', dropP2: 'Files never leave your computer.', pick: 'Choose files',
+    printer: 'Printer setup', pNote1: 'First print the test PDF on both sides by hand, then set the boxes to match the paper that comes out. Settings are remembered.',
+    testBtn: 'Download test PDF (8 pages)', pmBack: 'Back sides come out in the first print', pmRev: 'Pages come out in reverse order (last page first)',
+    pmRot: 'Turn the page upside down in the second print', pmSwap: 'Swap left and right page in the second print',
+    pNote2: 'If the back side is upside down, turn on "upside down". If left and right are swapped, turn on "swap left and right". If the order is reversed, change the first two boxes.',
+    veil: 'Drop to add', viewer: 'Page viewer',
+    vprevT: 'Previous page (←)', vprevA: 'Previous page', vnextT: 'Next page (→)', vnextA: 'Next page', voutT: 'Zoom out (−)', voutA: 'Zoom out',
+    vinT: 'Zoom in (+)', vinA: 'Zoom in', vfitT: 'Fit to window', vfit: 'Fit', vrotT: 'Rotate (R)', vrotA: 'Rotate page', vclose: 'Close (Esc)',
+    count: (p, f) => `${p} ${p === 1 ? 'page' : 'pages'}, ${f} ${f === 1 ? 'file' : 'files'}`, selN: n => `${n} selected`, selAll: 'Select all', selNone: 'Clear selection',
+    cSel: 'Select', cSelA: 'Select page', cOpen: 'Enlarge page', cFile: 'Select all pages of this file',
+    toFront: 'Move earlier', toFrontA: 'Move page earlier', toEnd: 'Move later', toEndA: 'Move page later', rotT: 'Rotate', rotA: 'Rotate page', delT: 'Delete', delA: 'Delete page',
+    pg: 'p.', moved: n => `Page moved to position ${n}`, removed: n => `${n} ${n === 1 ? 'page' : 'pages'} deleted`, undoLbl: 'Undo (Ctrl+Z)', undone: 'Deletion undone',
+    confirmClear: 'Remove all pages from the list?',
+    okFiles: n => `${n} ${n === 1 ? 'file' : 'files'} added`, failed: 'Could not add', andMore: n => ` and ${n} more`,
+    rPass: 'password-protected PDF; remove the password and try again', rUnsup: 'not supported; PDF, JPG, PNG, WEBP, DOCX, TXT, MD and HTML open',
+    rPdf: 'damaged or not a PDF; try another copy', rDocx: 'could not open, the file may be damaged; try re-saving it in Word',
+    rImg: 'image could not be read, the file may be damaged', rRead: 'could not be read',
+    preparing: 'Preparing PDF…', exported: n => `${n} ${n === 1 ? 'page' : 'pages'} downloaded`, err: 'Error: ', pdfDone: 'PDF downloaded', splitSuffix: '-selection.pdf',
+    layNote: "Print layout preview: you can't rotate, delete or reorder pages here. ", backEdit: 'Back to editing',
+    printHint: (n1, r1, n2, r2) => `When printing: Print 1 → PDF page ${r1}. Flip the stack, then Print 2 → page ${r2}.`,
+    passH: (i, r) => `Print ${i} · PDF page ${r}`, sheetH: n => `Sheet order · ${n} ${n === 1 ? 'sheet' : 'sheets'}`, srcPage: 'source page ', fileDefault: 'merged.pdf'
+  }
+};
+let LANG = 'tr';
+try { LANG = localStorage.zimbaLang || (/^tr/i.test(navigator.language) ? 'tr' : 'en'); } catch {}
+if (!I18N[LANG]) LANG = 'tr';
+const t = (k, ...a) => { const v = I18N[LANG][k]; return typeof v === 'function' ? v(...a) : v; };
+function applyLang(){
+  document.documentElement.lang = LANG; document.title = t('title');
+  document.querySelectorAll('[data-i18n]').forEach(e => e.textContent = t(e.dataset.i18n));
+  document.querySelectorAll('[data-i18n-title]').forEach(e => e.title = t(e.dataset.i18nTitle));
+  document.querySelectorAll('[data-i18n-aria]').forEach(e => e.setAttribute('aria-label', t(e.dataset.i18nAria)));
+  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG));
+  const nm = $('#name'), other = LANG === 'tr' ? 'en' : 'tr'; // varsayılan ad kullanıcı değiştirmediyse dile uysun
+  if (nm.value === I18N[other].fileDefault) nm.value = t('fileDefault');
+  applyTheme();
+}
+function curTheme(){ return document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'); }
+function applyTheme(){ const b = $('#theme'), dark = curTheme() === 'dark'; b.title = b.ariaLabel = t(dark ? 'themeToLight' : 'themeToDark'); b.setAttribute('aria-pressed', dark); b.classList.toggle('dark', dark); }
+document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { LANG = b.dataset.lang; try { localStorage.zimbaLang = LANG; } catch {} applyLang(); render(); });
+$('#theme').onclick = () => { const n = curTheme() === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = n; try { localStorage.zimbaTheme = n; } catch {} applyTheme(); };
+
 /* ---------- yardımcılar ---------- */
 function toast(msg, ms = 3500, act){
   const t = $('#toast'); t.textContent = msg; t.classList.toggle('act', !!act);
@@ -231,7 +340,7 @@ function download(bytes, name){
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
   a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
-const outName = () => { const n = $('#name').value.trim() || 'birlesik.pdf'; return /\.pdf$/i.test(n) ? n : n + '.pdf'; };
+const outName = () => { const n = $('#name').value.trim() || t('fileDefault'); return /\.pdf$/i.test(n) ? n : n + '.pdf'; };
 
 /* ---------- biçim → PDF ---------- */
 async function imageToPdf(file){
@@ -288,7 +397,7 @@ async function toPdfBytes(file){
     return htmlToPdf(lines.map(l => `<div class="ln">${esc(l)}</div>`).join(''), ['.ln']);
   }
   if (ext === 'html' || ext === 'htm') return htmlToPdf(cleanHtml(await file.text()), ['p', 'tr', 'img', 'h1', 'h2', 'h3', 'li']);
-  throw new Error('desteklenmeyen biçim (.' + ext + ')');
+  throw new Error('unsupported');
 }
 
 /* ---------- dosya ekleme ---------- */
@@ -310,18 +419,18 @@ async function addFiles(list){
   }
   busy(); render();
   if (failed.length){ // tek özet: başarı mesajı hataları ezmez
-    const shown = failed.slice(0, 3).join('; ') + (failed.length > 3 ? ` ve ${failed.length - 3} dosya daha` : '');
-    toast(`${ok ? ok + ' dosya eklendi. ' : ''}Eklenemedi: ${shown}`, 10000);
-  } else if (ok) toast(`${ok} dosya eklendi`);
+    const shown = failed.slice(0, 3).join('; ') + (failed.length > 3 ? t('andMore', failed.length - 3) : '');
+    toast(`${ok ? t('okFiles', ok) + '. ' : ''}${t('failed')}: ${shown}`, 10000);
+  } else if (ok) toast(t('okFiles', ok));
 }
-function reason(f, e){ // kütüphane hatasını düz Türkçeye çevirir; ham mesaj yalnızca konsola gider
+function reason(f, e){ // kütüphane hatasını düz dile çevirir; ham mesaj yalnızca konsola gider
   const ext = (f.name.split('.').pop() || '').toLowerCase();
-  if (e.name === 'PasswordException') return 'şifreli PDF; şifresini kaldırıp tekrar dene';
-  if (/^desteklenmeyen/.test(e.message || '')) return `desteklenmiyor; PDF, JPG, PNG, WEBP, DOCX, TXT, MD ve HTML açılır`;
-  if (ext === 'pdf') return 'bozuk ya da PDF değil; başka bir kopyasını dene';
-  if (ext === 'docx') return 'açılamadı, dosya bozuk olabilir; Word\'de yeniden kaydetmeyi dene';
-  if (['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp'].includes(ext)) return 'görsel okunamadı, dosya bozuk olabilir';
-  return 'okunamadı';
+  if (e.name === 'PasswordException') return t('rPass');
+  if (e.message === 'unsupported') return t('rUnsup');
+  if (ext === 'pdf') return t('rPdf');
+  if (ext === 'docx') return t('rDocx');
+  if (['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp'].includes(ext)) return t('rImg');
+  return t('rRead');
 }
 
 /* ---------- küçük resimler (tembel, sırayla) ---------- */
@@ -353,19 +462,19 @@ function render(){
   const has = state.pages.length > 0, sel = state.pages.filter(p => p.sel).length;
   const lay = layoutActive();
   $('#drop').hidden = has; $('#grid').hidden = !has || lay; $('#sheets').hidden = !has || !lay; $('#bar').hidden = !has;
-  $('#count').textContent = has ? `${state.pages.length} sayfa, ${state.files.size} dosya` : '';
-  $('#selact').hidden = !sel || lay; $('#selN').textContent = `${sel} seçili`; // seçim eylemleri yalnızca seçim varken görünür
-  $('#all').textContent = sel === state.pages.length ? 'Seçimi kaldır' : 'Hepsini seç';
+  $('#count').textContent = has ? t('count', state.pages.length, state.files.size) : '';
+  $('#selact').hidden = !sel || lay; $('#selN').textContent = t('selN', sel); // seçim eylemleri yalnızca seçim varken görünür
+  $('#all').textContent = sel === state.pages.length ? t('selNone') : t('selAll');
   if (lay) { $('#grid').innerHTML = ''; return renderSheets(); }
   $('#sheets').innerHTML = '';
   const g = $('#grid'); g.innerHTML = '';
   state.pages.forEach((p, n) => {
     const c = document.createElement('div');
     c.className = 'card' + (p.sel ? ' sel' : ''); c.draggable = true; c.dataset.id = p.id;
-    c.innerHTML = `<button class="chk" data-a="sel" title="Seç" aria-label="Sayfayı seç" aria-pressed="${p.sel}">${ICO.check}</button><div class="sheet wait" data-a="open" role="button" tabindex="0" aria-label="Sayfayı büyüt"></div>
-      <div class="meta"><span class="no">${String(n + 1).padStart(2, '0')}</span><span class="fn" data-a="file" role="button" tabindex="0" title="Bu dosyanın tüm sayfalarını seç"></span></div>
-      <div class="tools"><button data-a="prev" title="Öne al" aria-label="Sayfayı öne al"${n === 0 ? ' disabled' : ''}>${ICO.left}</button><button data-a="next" title="Sona al" aria-label="Sayfayı sona al"${n === state.pages.length - 1 ? ' disabled' : ''}>${ICO.right}</button><i></i><button data-a="rot" title="Döndür" aria-label="Sayfayı döndür">${ICO.rot}</button><i></i><button data-a="del" title="Sil" aria-label="Sayfayı sil">${ICO.x}</button></div>`;
-    c.querySelector('.fn').textContent = `${state.files.get(p.file).name} · s.${p.idx + 1}`;
+    c.innerHTML = `<div class="thumb"><button class="chk" data-a="sel" title="${t('cSel')}" aria-label="${t('cSelA')}" aria-pressed="${p.sel}">${ICO.check}</button><div class="sheet wait" data-a="open" role="button" tabindex="0" aria-label="${t('cOpen')}"></div>
+      <div class="tools"><button data-a="prev" title="${t('toFront')}" aria-label="${t('toFrontA')}"${n === 0 ? ' disabled' : ''}>${ICO.left}</button><button data-a="next" title="${t('toEnd')}" aria-label="${t('toEndA')}"${n === state.pages.length - 1 ? ' disabled' : ''}>${ICO.right}</button><i></i><button data-a="rot" title="${t('rotT')}" aria-label="${t('rotA')}">${ICO.rot}</button><i></i><button data-a="del" title="${t('delT')}" aria-label="${t('delA')}">${ICO.x}</button></div></div>
+      <div class="meta"><span class="no">${String(n + 1).padStart(2, '0')}</span><span class="fn" data-a="file" role="button" tabindex="0" title="${t('cFile')}"></span></div>`;
+    c.querySelector('.fn').textContent = `${state.files.get(p.file).name} · ${t('pg')}${p.idx + 1}`;
     g.append(c); io.observe(c);
   });
 }
@@ -381,11 +490,11 @@ function removePages(list){
   if (!list.length) return;
   undoStack.push(state.pages.map(p => ({ ...p }))); if (undoStack.length > 20) undoStack.shift();
   state.pages = state.pages.filter(p => !list.includes(p)); render();
-  toast(`${list.length} sayfa silindi`, 8000, { label: 'Geri al (Ctrl+Z)', fn: undo });
+  toast(t('removed', list.length), 8000, { label: t('undoLbl'), fn: undo });
 }
 function undo(){
   const s = undoStack.pop(); if (!s) return;
-  state.pages = s; render(); toast('Silme geri alındı');
+  state.pages = s; render(); toast(t('undone'));
 }
 
 $('#grid').addEventListener('click', e => {
@@ -397,7 +506,7 @@ $('#grid').addEventListener('click', e => {
   else if (a === 'prev' || a === 'next') {
     const j = i + (a === 'prev' ? -1 : 1); if (j < 0 || j >= state.pages.length) return;
     [state.pages[i], state.pages[j]] = [state.pages[j], state.pages[i]]; render();
-    focusCard(p.id, a); toast(`Sayfa ${j + 1}. sıraya taşındı`, 1800); return;
+    focusCard(p.id, a); toast(t('moved', j + 1), 1800); return;
   }
   else if (a === 'del') { removePages([p]); const nx = state.pages[Math.min(i, state.pages.length - 1)]; if (nx) focusCard(nx.id, 'open'); return; }
   else if (a === 'open') return openViewer(p.id);
@@ -409,7 +518,7 @@ $('#grid').addEventListener('keydown', e => { // sayfa önizlemesi ve dosya adı
 $('#all').onclick = () => { const on = !state.pages.every(p => p.sel); state.pages.forEach(p => p.sel = on); render(); };
 $('#rot').onclick = () => { state.pages.forEach(p => { if (p.sel) p.rot = (p.rot + 90) % 360; }); render(); };
 $('#del').onclick = () => removePages(state.pages.filter(p => p.sel));
-$('#clear').onclick = () => { if (confirm('Tüm sayfalar listeden kaldırılsın mı?')) { state.pages = []; state.files.clear(); undoStack = []; render(); } };
+$('#clear').onclick = () => { if (confirm(t('confirmClear'))) { state.pages = []; state.files.clear(); undoStack = []; render(); } };
 $('#add').onclick = $('#pick').onclick = () => $('#file').click();
 addEventListener('beforeunload', e => { if (state.pages.length) { e.preventDefault(); e.returnValue = ''; } }); // liste yalnızca bellekte; yenileme her şeyi siler
 $('#optBtn').onclick = () => { const on = $('#bar').classList.toggle('showopts'); $('#optBtn').setAttribute('aria-expanded', on); };
@@ -463,10 +572,10 @@ async function build(pages){
   return out.save();
 }
 async function exportPages(pages, name){
-  try { busy('PDF hazırlanıyor…'); download(await build(pages), name); toast(`${pages.length} sayfa indirildi`); }
-  catch (e){ toast('Hata: ' + (e.message || e), 6000); } finally { busy(); }
+  try { busy(t('preparing')); download(await build(pages), name); toast(t('exported', pages.length)); }
+  catch (e){ toast(t('err') + (e.message || e), 6000); } finally { busy(); }
 }
-$('#split').onclick = () => exportPages(state.pages.filter(p => p.sel), outName().replace(/\.pdf$/i, '') + '-secim.pdf');
+$('#split').onclick = () => exportPages(state.pages.filter(p => p.sel), outName().replace(/\.pdf$/i, '') + t('splitSuffix'));
 
 /* ---------- okuyucu ---------- */
 const V = { id: 0, zoom: 1, fit: true, token: 0 };
@@ -545,14 +654,14 @@ const rangeTxt = (from, n) => `${from}${n > 1 ? '–' + (from + n - 1) : ''}`;
 function planInfo(pl){
   if (pl.passes.length < 2) return '';
   const n1 = pl.passes[0].units.length;
-  return `Yazdırırken: Baskı 1 → PDF sayfa ${rangeTxt(1, n1)}. Desteyi çevirip Baskı 2 → sayfa ${rangeTxt(n1 + 1, pl.passes[1].units.length)}.`;
+  return t('printHint', n1, rangeTxt(1, n1), 0, rangeTxt(n1 + 1, pl.passes[1].units.length));
 }
 
 function renderSheets(){
   const pages = state.pages, pl = plan(pages, $('#lay').value), box = $('#sheets'), two = per() === 2; box.innerHTML = '';
   const note = document.createElement('p'); note.className = 'info edit-note'; // sayfa düzenleme bu görünümde kapalı: nedeni ve çıkışı söyle
-  note.append('Baskı düzeni önizlemesi: sayfaları burada döndüremez, silemez ya da sıralayamazsın. ');
-  const back = document.createElement('button'); back.className = 'btn'; back.textContent = 'Düzenlemeye dön';
+  note.append(t('layNote'));
+  const back = document.createElement('button'); back.className = 'btn'; back.textContent = t('backEdit');
   back.onclick = () => { $('#lay').value = 'normal'; $('#per').value = '1'; syncLayout(); };
   note.append(back); box.append(note);
   const info = planInfo(pl);
@@ -560,7 +669,7 @@ function renderSheets(){
   let at = 1;
   pl.passes.forEach((ps, i) => {
     const h = document.createElement('h3');
-    h.textContent = pl.passes.length > 1 ? `Baskı ${i + 1} · PDF sayfa ${rangeTxt(at, ps.units.length)}` : `Yaprak sırası · ${ps.units.length} yaprak`;
+    h.textContent = pl.passes.length > 1 ? t('passH', i + 1, rangeTxt(at, ps.units.length)) : t('sheetH', ps.units.length);
     at += ps.units.length;
     const row = document.createElement('div'); row.className = 'row'; box.append(h, row);
     ps.units.forEach(u => {
@@ -572,7 +681,7 @@ function renderSheets(){
         sh.append(hf);
       });
       const cap = document.createElement('div'); cap.className = 'cap';
-      cap.textContent = 'kaynak sayfa ' + u.map(p => p ? pages.indexOf(p) + 1 : '–').join(' | ');
+      cap.textContent = t('srcPage') +u.map(p => p ? pages.indexOf(p) + 1 : '–').join(' | ');
       w.append(sh, cap); row.append(w);
     });
   });
@@ -602,9 +711,9 @@ async function sheetsPdf(passes){
 $('#save').onclick = async () => {
   if (!layoutActive()) return exportPages(state.pages, outName());
   try {
-    busy('PDF hazırlanıyor…'); const pl = plan(state.pages, $('#lay').value);
-    download(await sheetsPdf(pl.passes), outName()); toast(planInfo(pl) || 'PDF indirildi', 9000);
-  } catch (e){ toast('Hata: ' + (e.message || e), 6000); } finally { busy(); }
+    busy(t('preparing')); const pl = plan(state.pages, $('#lay').value);
+    download(await sheetsPdf(pl.passes), outName()); toast(planInfo(pl) || t('pdfDone'), 9000);
+  } catch (e){ toast(t('err') + (e.message || e), 6000); } finally { busy(); }
 };
 $('#testPdf').onclick = async () => { // ▲ işaretli 8 sayfa, ayar bulmak için; sayfa listesine eklenmez
   const doc = await PDFDocument.create(), font = await doc.embedFont(PDFLib.StandardFonts.HelveticaBold);
@@ -616,14 +725,14 @@ $('#testPdf').onclick = async () => { // ▲ işaretli 8 sayfa, ayar bulmak içi
   try {
     const pl = plan(Array.from({ length: 8 }, (_, i) => ({ file: id, idx: i, rot: 0 })), 'duplex');
     download(await sheetsPdf(pl.passes), 'deneme-baski.pdf'); toast(planInfo(pl), 9000);
-  } catch (e){ toast('Hata: ' + (e.message || e), 6000); } finally { state.files.delete(id); }
+  } catch (e){ toast(t('err') + (e.message || e), 6000); } finally { state.files.delete(id); }
 };
 
 function syncLayout(){ $('#adv').hidden = $('#lay').value !== 'duplex'; $('#pmSwapL').hidden = per() !== 2; render(); }
 $('#lay').onchange = $('#per').onchange = syncLayout;
 $('#pmBack').checked = PS.back; $('#pmRev').checked = PS.reverse; $('#pmRot').checked = PS.rot; $('#pmSwap').checked = PS.swap;
 [['pmBack', 'back'], ['pmRev', 'reverse'], ['pmRot', 'rot'], ['pmSwap', 'swap']].forEach(([id, k]) => $('#' + id).onchange = e => { PS[k] = e.target.checked; savePS(); render(); });
-syncLayout();
+applyLang(); syncLayout();
 </script>
 </body>
 </html>
