@@ -6,7 +6,7 @@
 <title>Sayfa — PDF birleştir, çevir, oku</title>
 <style>
 :root{
-  --bg:#ece6d8; --surface:#f7f3ea; --ink:#1c1a16; --muted:#6f6a5d; --line:#cfc7b3;
+  --bg:#ece6d8; --surface:#f7f3ea; --ink:#1c1a16; --muted:#625d51; --line:#cfc7b3;
   --accent:#cf3f24; --accent-ink:#fff; --sheet:#fffdf8;
   --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
   --ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -35,6 +35,20 @@ header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;
 .btn.primary:hover:not(:disabled){filter:brightness(1.08);border-color:var(--accent)}
 .bar label{font:12px var(--mono);color:var(--muted);display:flex;align-items:center;gap:6px}
 .bar input[type=text],.bar input[type=text]{width:170px}
+.opts{display:contents}
+#optBtn{display:none}
+@media (max-width:700px){
+  #optBtn{display:inline-block}
+  .opts{display:none}
+  .bar.showopts .opts{display:contents}
+  .bar{padding:8px 14px}
+  .bar input[type=text]{width:120px}
+  body header,body main{padding-inline:14px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+.btn:focus-visible,.bar select:focus-visible,.bar input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+/* unslop-anything-ignore focus-removed: kapsayıcıya yalnızca programla odaklanılır, içindeki düğmelerin halkası var */
+#viewer:focus{outline:none}
 
 main{flex:1;overflow:auto;padding:24px 28px 60px}
 .drop{max-width:760px;margin:6vh auto 0;text-align:center;padding:64px 32px;border:2px dashed var(--ink);border-radius:4px;
@@ -44,7 +58,7 @@ main{flex:1;overflow:auto;padding:24px 28px 60px}
 .drop .fmts{font:13px var(--mono);letter-spacing:.06em;color:var(--ink)}
 .drop .btn{margin-top:22px;padding:11px 22px;font-size:16px}
 
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:22px 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:22px 18px}
 .card{position:relative;cursor:grab;user-select:none}
 .card.dragging{opacity:.35}
 .card.before::before,.card.after::after{content:"";position:absolute;top:0;bottom:30px;width:4px;background:var(--accent);border-radius:2px}
@@ -57,20 +71,23 @@ main{flex:1;overflow:auto;padding:24px 28px 60px}
 .no{color:var(--ink);font-weight:700}
 .fn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;flex:1}
 .fn:hover{color:var(--accent);text-decoration:underline}
-.chk{position:absolute;top:8px;left:8px;width:30px;height:30px;padding:0;border-radius:9px;border:2.5px solid #1c1a16;background:rgba(255,253,248,.96);color:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.35);transition:background .12s,border-color .12s,transform .12s}
+.chk{position:absolute;top:8px;left:8px;width:30px;height:30px;padding:0;border-radius:9px;border:2.5px solid #1c1a16;background:rgba(255,253,248,.96);color:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.35);transition:background .12s,border-color .12s}
 .chk svg{width:18px;height:18px;opacity:0;transition:opacity .12s}
-.chk:hover{transform:scale(1.08);border-color:var(--accent)}
+.chk:hover{border-color:var(--accent);background:#fff}
 .card.sel .chk{background:var(--accent);border-color:#fff;box-shadow:0 0 0 2.5px var(--accent),0 2px 8px rgba(0,0,0,.35)}
 .card.sel .chk svg{opacity:1}
 .card.sel .sheet{outline:3.5px solid var(--accent);outline-offset:3px}
 .card.sel .no{background:var(--accent);color:#fff;padding:0 6px;border-radius:3px}
 .tools{position:absolute;top:8px;right:8px;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(28,26,22,.94);box-shadow:0 2px 10px rgba(0,0,0,.4)}
-.tools button{width:30px;height:30px;padding:0;border:0;border-radius:50%;background:transparent;color:#fff;cursor:pointer;display:grid;place-items:center;transition:background .12s}
+.tools button{width:28px;height:28px;padding:0;border:0;border-radius:50%;background:transparent;color:#fff;cursor:pointer;display:grid;place-items:center;transition:background .12s}
 .tools button svg{width:16px;height:16px}
 .tools button:hover{background:rgba(255,255,255,.2)}
 .tools button[data-a=del]:hover{background:var(--accent)}
 .tools i{width:1px;height:16px;background:rgba(255,255,255,.28)}
+.tools button:disabled{opacity:.35;cursor:default}
+.tools button:disabled:hover{background:transparent}
 .chk:focus-visible,.tools button:focus-visible{outline:3px solid #fff;outline-offset:1px;box-shadow:0 0 0 5px var(--accent)}
+.sheet:focus-visible,.fn:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 
 #veil{position:fixed;inset:0;display:none;place-items:center;background:rgba(207,63,36,.9);color:#fff;font:italic 700 44px var(--serif);z-index:30;pointer-events:none}
 body.dropping #veil{display:grid}
@@ -86,6 +103,8 @@ body.dropping #veil{display:grid}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;
   font-size:14px;max-width:min(560px,90vw);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
 #toast.on{opacity:1}
+#toast.act{pointer-events:auto}
+#toast .btn{margin-left:12px;padding:3px 10px;color:inherit;border-color:currentColor}
 #busy{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.35);z-index:35;color:#fff;font:16px var(--mono)}
 #busy.on{display:grid}
 
@@ -120,7 +139,7 @@ body.dropping #veil{display:grid}
 </head>
 <body>
 <header>
-  <div><span class="brand">Sayfa<i>.</i></span> <span class="tag">PDF birleştir · çevir · oku</span></div>
+  <div><span class="brand">Sayfa<i>.</i></span> <span class="tag">PDF birleştir, çevir, oku</span></div>
   <div class="count" id="count"></div>
 </header>
 
@@ -130,9 +149,12 @@ body.dropping #veil{display:grid}
   <button class="btn" id="rot" disabled>↻ Döndür</button>
   <button class="btn" id="del" disabled>Sil</button>
   <button class="btn" id="split" disabled>Seçileni ayrı indir</button>
+  <button class="btn" id="optBtn" aria-expanded="false" aria-controls="opts">Ayarlar</button>
+  <span class="opts" id="opts">
   <label>Düzen <select id="lay"><option value="normal">Normal</option><option value="duplex">Arkalı önlü (elle)</option></select></label>
   <label>Yaprakta <select id="per"><option value="1">1 sayfa</option><option value="2">2 sayfa (yatay)</option></select></label>
   <label>Görsel <select id="imgMode"><option value="a4">A4'e sığdır</option><option value="orig">Orijinal boyut</option></select></label>
+  </span>
   <span class="sp"></span>
   <button class="btn" id="clear">Temizle</button>
   <label>Ad <input type="text" id="name" value="birlesik.pdf"></label>
@@ -142,6 +164,7 @@ body.dropping #veil{display:grid}
 <main id="main">
   <section class="drop" id="drop">
     <h2>Dosyaları buraya bırak</h2>
+    <!-- unslop-anything-ignore template-punctuation: gerçek bir biçim listesi -->
     <p class="fmts">PDF · JPG · PNG · WEBP · DOCX · TXT · MD · HTML</p>
     <p>Hepsi sayfa olarak dizilir. Sırala, döndür, sil, tek PDF yap.</p>
     <p>Dosyalar bilgisayarından çıkmaz.</p>
@@ -161,10 +184,10 @@ body.dropping #veil{display:grid}
 
 <input type="file" id="file" multiple hidden accept=".pdf,.jpg,.jpeg,.png,.webp,.gif,.bmp,.docx,.txt,.md,.html,.htm">
 <div id="veil">Bırak, ekleyelim</div>
-<div id="busy"><span id="busyTxt">İşleniyor…</span></div>
-<div id="toast"></div>
+<div id="busy" role="status" aria-live="polite"><span id="busyTxt">İşleniyor…</span></div>
+<div id="toast" role="status" aria-live="polite"></div>
 
-<div id="viewer">
+<div id="viewer" role="dialog" aria-modal="true" aria-label="Sayfa okuyucu" tabindex="-1">
   <div class="vbar">
     <button class="btn" id="vprev">←</button><span id="vpos"></span><button class="btn" id="vnext">→</button>
     <button class="btn" id="vout">−</button><span id="vzoom"></span><button class="btn" id="vin">+</button>
@@ -186,7 +209,11 @@ const state = { files: new Map(), pages: [], seq: 0 };
 let dragId = null;
 
 /* ---------- yardımcılar ---------- */
-function toast(msg, ms = 3500){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), ms); }
+function toast(msg, ms = 3500, act){
+  const t = $('#toast'); t.textContent = msg; t.classList.toggle('act', !!act);
+  if (act){ const b = document.createElement('button'); b.className = 'btn'; b.textContent = act.label; b.onclick = () => { t.classList.remove('on'); act.fn(); }; t.append(b); }
+  t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), ms);
+}
 function busy(msg){ $('#busyTxt').textContent = msg || ''; $('#busy').classList.toggle('on', !!msg); }
 function download(bytes, name){
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
@@ -301,7 +328,7 @@ function render(){
   const has = state.pages.length > 0, sel = state.pages.filter(p => p.sel).length;
   const lay = layoutActive();
   $('#drop').hidden = has; $('#grid').hidden = !has || lay; $('#sheets').hidden = !has || !lay; $('#bar').hidden = !has;
-  $('#count').textContent = has ? `${state.pages.length} sayfa · ${state.files.size} dosya` : '';
+  $('#count').textContent = has ? `${state.pages.length} sayfa, ${state.files.size} dosya` : '';
   ['rot', 'del', 'split'].forEach(i => $('#' + i).disabled = !sel || lay);
   $('#all').textContent = sel === state.pages.length ? 'Seçimi kaldır' : 'Hepsini seç';
   if (lay) { $('#grid').innerHTML = ''; return renderSheets(); }
@@ -310,36 +337,62 @@ function render(){
   state.pages.forEach((p, n) => {
     const c = document.createElement('div');
     c.className = 'card' + (p.sel ? ' sel' : ''); c.draggable = true; c.dataset.id = p.id;
-    c.innerHTML = `<button class="chk" data-a="sel" title="Seç" aria-label="Sayfayı seç" aria-pressed="${p.sel}">${ICO.check}</button><div class="sheet wait" data-a="open"></div>
-      <div class="meta"><span class="no">${String(n + 1).padStart(2, '0')}</span><span class="fn" data-a="file" title="Bu dosyanın tüm sayfalarını seç"></span></div>
-      <div class="tools"><button data-a="rot" title="Döndür" aria-label="Sayfayı döndür">${ICO.rot}</button><i></i><button data-a="del" title="Sil" aria-label="Sayfayı sil">${ICO.x}</button></div>`;
+    c.innerHTML = `<button class="chk" data-a="sel" title="Seç" aria-label="Sayfayı seç" aria-pressed="${p.sel}">${ICO.check}</button><div class="sheet wait" data-a="open" role="button" tabindex="0" aria-label="Sayfayı büyüt"></div>
+      <div class="meta"><span class="no">${String(n + 1).padStart(2, '0')}</span><span class="fn" data-a="file" role="button" tabindex="0" title="Bu dosyanın tüm sayfalarını seç"></span></div>
+      <div class="tools"><button data-a="prev" title="Öne al" aria-label="Sayfayı öne al"${n === 0 ? ' disabled' : ''}>${ICO.left}</button><button data-a="next" title="Sona al" aria-label="Sayfayı sona al"${n === state.pages.length - 1 ? ' disabled' : ''}>${ICO.right}</button><i></i><button data-a="rot" title="Döndür" aria-label="Sayfayı döndür">${ICO.rot}</button><i></i><button data-a="del" title="Sil" aria-label="Sayfayı sil">${ICO.x}</button></div>`;
     c.querySelector('.fn').textContent = `${state.files.get(p.file).name} · s.${p.idx + 1}`;
     g.append(c); io.observe(c);
   });
 }
 const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const ICO = { check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), x: svg('<path d="M6 6l12 12M18 6L6 18"/>'), rot: svg('<path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 4v5h-5"/>') };
+const ICO = { check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), x: svg('<path d="M6 6l12 12M18 6L6 18"/>'), rot: svg('<path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 4v5h-5"/>'),
+  left: svg('<path d="M15 5l-7 7 7 7"/>'), right: svg('<path d="M9 5l7 7-7 7"/>') };
 const byId = id => state.pages.find(p => p.id === +id);
+const focusCard = (id, a) => { const el = document.querySelector(`.card[data-id="${id}"] [data-a="${a}"]:not(:disabled)`) || document.querySelector(`.card[data-id="${id}"] .sheet`); el?.focus(); };
+
+/* silme geri alınabilir: her silmeden önce sıra saklanır (dosyalar bellekte kalır) */
+let undoStack = [];
+function removePages(list){
+  if (!list.length) return;
+  undoStack.push(state.pages.map(p => ({ ...p }))); if (undoStack.length > 20) undoStack.shift();
+  state.pages = state.pages.filter(p => !list.includes(p)); render();
+  toast(`${list.length} sayfa silindi`, 8000, { label: 'Geri al (Ctrl+Z)', fn: undo });
+}
+function undo(){
+  const s = undoStack.pop(); if (!s) return;
+  state.pages = s; render(); toast('Silme geri alındı');
+}
+
 $('#grid').addEventListener('click', e => {
   const c = e.target.closest('.card'), a = e.target.closest('[data-a]')?.dataset.a; if (!c || !a) return;
-  const p = byId(c.dataset.id);
+  const p = byId(c.dataset.id), i = state.pages.indexOf(p);
   if (a === 'sel') p.sel = !p.sel;
   else if (a === 'file') { const on = !state.pages.filter(x => x.file === p.file).every(x => x.sel); state.pages.forEach(x => { if (x.file === p.file) x.sel = on; }); }
   else if (a === 'rot') p.rot = (p.rot + 90) % 360;
-  else if (a === 'del') state.pages = state.pages.filter(x => x !== p);
+  else if (a === 'prev' || a === 'next') {
+    const j = i + (a === 'prev' ? -1 : 1); if (j < 0 || j >= state.pages.length) return;
+    [state.pages[i], state.pages[j]] = [state.pages[j], state.pages[i]]; render();
+    focusCard(p.id, a); toast(`Sayfa ${j + 1}. sıraya taşındı`, 1800); return;
+  }
+  else if (a === 'del') { removePages([p]); const nx = state.pages[Math.min(i, state.pages.length - 1)]; if (nx) focusCard(nx.id, 'open'); return; }
   else if (a === 'open') return openViewer(p.id);
-  render();
+  render(); focusCard(p.id, a);
+});
+$('#grid').addEventListener('keydown', e => { // sayfa önizlemesi ve dosya adı düğme gibi çalışır
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role=button][data-a]')) { e.preventDefault(); e.target.click(); }
 });
 $('#all').onclick = () => { const on = !state.pages.every(p => p.sel); state.pages.forEach(p => p.sel = on); render(); };
 $('#rot').onclick = () => { state.pages.forEach(p => { if (p.sel) p.rot = (p.rot + 90) % 360; }); render(); };
-$('#del').onclick = () => { state.pages = state.pages.filter(p => !p.sel); render(); };
-$('#clear').onclick = () => { if (confirm('Tüm sayfalar listeden kaldırılsın mı?')) { state.pages = []; state.files.clear(); render(); } };
+$('#del').onclick = () => removePages(state.pages.filter(p => p.sel));
+$('#clear').onclick = () => { if (confirm('Tüm sayfalar listeden kaldırılsın mı?')) { state.pages = []; state.files.clear(); undoStack = []; render(); } };
 $('#add').onclick = $('#pick').onclick = () => $('#file').click();
+$('#optBtn').onclick = () => { const on = $('#bar').classList.toggle('showopts'); $('#optBtn').setAttribute('aria-expanded', on); };
 $('#file').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
 addEventListener('keydown', e => {
   if ($('#viewer').classList.contains('on')) return;
   if (e.target.matches('input,select')) return;
   if (e.key === 'Delete' && state.pages.some(p => p.sel)) $('#del').click();
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && undoStack.length) { e.preventDefault(); undo(); }
   if ((e.ctrlKey || e.metaKey) && e.key === 'a' && state.pages.length) { e.preventDefault(); state.pages.forEach(p => p.sel = true); render(); }
 });
 
@@ -391,7 +444,10 @@ $('#split').onclick = () => exportPages(state.pages.filter(p => p.sel), outName(
 
 /* ---------- okuyucu ---------- */
 const V = { id: 0, zoom: 1, fit: true, token: 0 };
-function openViewer(id){ V.id = id; V.fit = true; V.zoom = 1; $('#viewer').classList.add('on'); drawViewer(); }
+function openViewer(id){
+  V.id = id; V.fit = true; V.zoom = 1; V.opener = document.activeElement;
+  $('#viewer').classList.add('on'); $('#viewer').focus(); drawViewer();
+}
 async function drawViewer(){
   const i = state.pages.findIndex(p => p.id === V.id); if (i < 0) return closeViewer();
   const p = state.pages[i], tok = ++V.token;
@@ -407,7 +463,10 @@ async function drawViewer(){
   const cv = $('#vcanvas'); cv.width = c.width; cv.height = c.height; cv.style.width = vp.width / dpr + 'px'; cv.style.height = vp.height / dpr + 'px';
   cv.getContext('2d').drawImage(c, 0, 0);
 }
-function closeViewer(){ $('#viewer').classList.remove('on'); V.token++; }
+function closeViewer(){
+  $('#viewer').classList.remove('on'); V.token++;
+  if (V.opener?.isConnected) V.opener.focus(); V.opener = null;
+}
 function step(d){ const i = state.pages.findIndex(p => p.id === V.id) + d; if (state.pages[i]) { V.id = state.pages[i].id; drawViewer(); } }
 function zoom(f){ V.fit = false; V.zoom = Math.max(.1, Math.min(6, V.zoom * f)); drawViewer(); }
 $('#vprev').onclick = () => step(-1); $('#vnext').onclick = () => step(1);
@@ -417,7 +476,12 @@ $('#vrot').onclick = () => { const p = byId(V.id); p.rot = (p.rot + 90) % 360; V
 $('#vclose').onclick = closeViewer;
 addEventListener('keydown', e => {
   if (!$('#viewer').classList.contains('on')) return;
-  if (e.key === 'Escape') closeViewer();
+  if (e.key === 'Tab'){ // odak okuyucunun içinde kalır
+    const f = [...$('#viewer').querySelectorAll('button:not(:disabled)')], first = f[0], last = f.at(-1), a = document.activeElement;
+    if (e.shiftKey && (a === first || a === $('#viewer'))){ e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && a === last){ e.preventDefault(); first.focus(); }
+  }
+  else if (e.key === 'Escape') closeViewer();
   else if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1);
   else if (e.key === '+' || e.key === '=') zoom(1.25); else if (e.key === '-') zoom(.8);
   else if (e.key.toLowerCase() === 'r') $('#vrot').click();
