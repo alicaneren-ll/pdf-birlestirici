@@ -35,6 +35,10 @@ header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;
 .btn.primary:hover:not(:disabled){filter:brightness(1.08);border-color:var(--accent)}
 .bar label{font:12px var(--mono);color:var(--muted);display:flex;align-items:center;gap:6px}
 .bar input[type=text],.bar input[type=text]{width:170px}
+.selact{display:contents}
+.selN{font:12px var(--mono);color:var(--muted);padding:0 4px}
+.btn.quiet{border-color:transparent;color:var(--muted)}
+.btn.quiet:hover:not(:disabled){border-color:var(--line)}
 .opts{display:contents}
 #optBtn{display:none}
 @media (max-width:700px){
@@ -44,6 +48,9 @@ header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;
   .bar{padding:8px 14px}
   .bar input[type=text]{width:120px}
   body header,body main{padding-inline:14px}
+  body main{padding-bottom:96px}
+  #save{position:fixed;right:14px;bottom:14px;z-index:6;padding:12px 18px;box-shadow:0 4px 16px rgba(0,0,0,.4)}
+  body #toast{bottom:78px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 .btn:focus-visible,.bar select:focus-visible,.bar input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -119,6 +126,7 @@ body.dropping #veil{display:grid}
 #sheets h3{font:italic 700 22px var(--serif);margin:24px 0 10px}
 #sheets h3:first-of-type{margin-top:4px}
 #sheets .info{font:13px var(--mono);color:var(--muted);margin:0 0 6px}
+#sheets .edit-note{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;color:var(--ink)}
 #sheets .row{display:flex;flex-wrap:wrap;gap:16px 14px}
 .shw{width:170px}.shw.two{width:250px}
 .sh{display:flex;aspect-ratio:210/297;background:var(--sheet);box-shadow:0 1px 0 rgba(0,0,0,.08),0 6px 14px -6px rgba(40,30,10,.35);border-radius:2px}
@@ -146,18 +154,21 @@ body.dropping #veil{display:grid}
 <div class="bar" id="bar" hidden>
   <button class="btn" id="add">+ Dosya ekle</button>
   <button class="btn" id="all">Hepsini seç</button>
-  <button class="btn" id="rot" disabled>↻ Döndür</button>
-  <button class="btn" id="del" disabled>Sil</button>
-  <button class="btn" id="split" disabled>Seçileni ayrı indir</button>
+  <span class="selact" id="selact" hidden>
+    <span class="selN" id="selN"></span>
+    <button class="btn" id="rot">↻ Döndür</button>
+    <button class="btn" id="del">Sil</button>
+    <button class="btn" id="split">Seçileni ayrı indir</button>
+  </span>
   <button class="btn" id="optBtn" aria-expanded="false" aria-controls="opts">Ayarlar</button>
   <span class="opts" id="opts">
   <label>Düzen <select id="lay"><option value="normal">Normal</option><option value="duplex">Arkalı önlü (elle)</option></select></label>
   <label>Yaprakta <select id="per"><option value="1">1 sayfa</option><option value="2">2 sayfa (yatay)</option></select></label>
-  <label>Görsel <select id="imgMode"><option value="a4">A4'e sığdır</option><option value="orig">Orijinal boyut</option></select></label>
+  <label title="Yalnızca bundan sonra eklenen görselleri etkiler">Yeni görseller <select id="imgMode"><option value="a4">A4'e sığdır</option><option value="orig">Orijinal boyut</option></select></label>
   </span>
+  <button class="btn quiet" id="clear">Temizle</button>
   <span class="sp"></span>
-  <button class="btn" id="clear">Temizle</button>
-  <label>Ad <input type="text" id="name" value="birlesik.pdf"></label>
+  <label>Dosya adı <input type="text" id="name" value="birlesik.pdf"></label>
   <button class="btn primary" id="save">PDF'i indir</button>
 </div>
 
@@ -171,12 +182,13 @@ body.dropping #veil{display:grid}
     <button class="btn primary" id="pick">Dosya seç</button>
   </section>
     <details id="adv" class="adv" hidden><summary class="btn">Yazıcı ayarı</summary><div class="pop">
-    <label><input type="checkbox" id="pmBack"> Önce arka yüzleri bas</label>
-    <label><input type="checkbox" id="pmRev"> Son yapraktan başla (iki baskıda da)</label>
-    <label><input type="checkbox" id="pmRot"> 2. baskıyı 180° çevir</label>
-    <label id="pmSwapL"><input type="checkbox" id="pmSwap"> 2. baskıda sol-sağ yer değiştir</label>
+    <p class="note" style="margin:0 0 8px">Önce deneme PDF'ini iki yüze elle yazdır, çıkan kâğıda göre kutuları ayarla. Ayarlar hatırlanır.</p>
     <button class="btn" id="testPdf">Deneme PDF'i indir (8 sayfa)</button>
-    <p class="note">Deneme PDF'ini bas. Arka yüz baş aşağıysa 180°'yi, sağ-sol ters ise yer değiştirmeyi aç. Sıra ters ise ilk iki kutuyu değiştir. Ayarlar hatırlanır.</p>
+    <label><input type="checkbox" id="pmBack"> İlk baskıda arka yüzler çıksın</label>
+    <label><input type="checkbox" id="pmRev"> Sayfalar ters sırada çıksın (son sayfa önce)</label>
+    <label><input type="checkbox" id="pmRot"> İkinci baskıda sayfayı baş aşağı çevir</label>
+    <label id="pmSwapL"><input type="checkbox" id="pmSwap"> İkinci baskıda sol ve sağ sayfayı değiştir</label>
+    <p class="note">Arka yüz baş aşağı çıktıysa "baş aşağı çevir"i, sol ve sağ ters çıktıysa "sol ve sağı değiştir"i aç. Sıra ters çıktıysa ilk iki kutuyu değiştir.</p>
   </div></details>
   <div class="grid" id="grid" hidden></div>
   <div id="sheets" hidden></div>
@@ -189,9 +201,9 @@ body.dropping #veil{display:grid}
 
 <div id="viewer" role="dialog" aria-modal="true" aria-label="Sayfa okuyucu" tabindex="-1">
   <div class="vbar">
-    <button class="btn" id="vprev">←</button><span id="vpos"></span><button class="btn" id="vnext">→</button>
-    <button class="btn" id="vout">−</button><span id="vzoom"></span><button class="btn" id="vin">+</button>
-    <button class="btn" id="vfit">Sığdır</button><button class="btn" id="vrot">↻</button><button class="btn" id="vclose">Kapat (Esc)</button>
+    <button class="btn" id="vprev" title="Önceki sayfa (←)" aria-label="Önceki sayfa">←</button><span id="vpos"></span><button class="btn" id="vnext" title="Sonraki sayfa (→)" aria-label="Sonraki sayfa">→</button>
+    <button class="btn" id="vout" title="Uzaklaştır (−)" aria-label="Uzaklaştır">−</button><span id="vzoom"></span><button class="btn" id="vin" title="Yakınlaştır (+)" aria-label="Yakınlaştır">+</button>
+    <button class="btn" id="vfit" title="Pencereye sığdır">Sığdır</button><button class="btn" id="vrot" title="Döndür (R)" aria-label="Sayfayı döndür">↻</button><button class="btn" id="vclose">Kapat (Esc)</button>
   </div>
   <div id="vscroll"><canvas id="vcanvas"></canvas></div>
 </div>
@@ -282,7 +294,7 @@ async function toPdfBytes(file){
 /* ---------- dosya ekleme ---------- */
 async function addFiles(list){
   const files = [...list]; if (!files.length) return;
-  let ok = 0;
+  let ok = 0; const failed = [];
   for (let i = 0; i < files.length; i++){
     const f = files[i]; busy(`${i + 1}/${files.length} · ${f.name}`);
     try {
@@ -292,11 +304,24 @@ async function addFiles(list){
       for (let p = 0; p < doc.numPages; p++) state.pages.push({ id: ++state.seq, file: id, idx: p, rot: 0, sel: false });
       ok++;
     } catch (e){
-      toast(`${f.name}: ${e.name === 'PasswordException' ? 'şifreli PDF, açılamadı' : (e.message || 'okunamadı')}`, 6000);
+      console.error(f.name, e);
+      failed.push(`${f.name} (${reason(f, e)})`);
     }
   }
   busy(); render();
-  if (ok) toast(`${ok} dosya eklendi`);
+  if (failed.length){ // tek özet: başarı mesajı hataları ezmez
+    const shown = failed.slice(0, 3).join('; ') + (failed.length > 3 ? ` ve ${failed.length - 3} dosya daha` : '');
+    toast(`${ok ? ok + ' dosya eklendi. ' : ''}Eklenemedi: ${shown}`, 10000);
+  } else if (ok) toast(`${ok} dosya eklendi`);
+}
+function reason(f, e){ // kütüphane hatasını düz Türkçeye çevirir; ham mesaj yalnızca konsola gider
+  const ext = (f.name.split('.').pop() || '').toLowerCase();
+  if (e.name === 'PasswordException') return 'şifreli PDF; şifresini kaldırıp tekrar dene';
+  if (/^desteklenmeyen/.test(e.message || '')) return `desteklenmiyor; PDF, JPG, PNG, WEBP, DOCX, TXT, MD ve HTML açılır`;
+  if (ext === 'pdf') return 'bozuk ya da PDF değil; başka bir kopyasını dene';
+  if (ext === 'docx') return 'açılamadı, dosya bozuk olabilir; Word\'de yeniden kaydetmeyi dene';
+  if (['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp'].includes(ext)) return 'görsel okunamadı, dosya bozuk olabilir';
+  return 'okunamadı';
 }
 
 /* ---------- küçük resimler (tembel, sırayla) ---------- */
@@ -329,7 +354,7 @@ function render(){
   const lay = layoutActive();
   $('#drop').hidden = has; $('#grid').hidden = !has || lay; $('#sheets').hidden = !has || !lay; $('#bar').hidden = !has;
   $('#count').textContent = has ? `${state.pages.length} sayfa, ${state.files.size} dosya` : '';
-  ['rot', 'del', 'split'].forEach(i => $('#' + i).disabled = !sel || lay);
+  $('#selact').hidden = !sel || lay; $('#selN').textContent = `${sel} seçili`; // seçim eylemleri yalnızca seçim varken görünür
   $('#all').textContent = sel === state.pages.length ? 'Seçimi kaldır' : 'Hepsini seç';
   if (lay) { $('#grid').innerHTML = ''; return renderSheets(); }
   $('#sheets').innerHTML = '';
@@ -386,6 +411,7 @@ $('#rot').onclick = () => { state.pages.forEach(p => { if (p.sel) p.rot = (p.rot
 $('#del').onclick = () => removePages(state.pages.filter(p => p.sel));
 $('#clear').onclick = () => { if (confirm('Tüm sayfalar listeden kaldırılsın mı?')) { state.pages = []; state.files.clear(); undoStack = []; render(); } };
 $('#add').onclick = $('#pick').onclick = () => $('#file').click();
+addEventListener('beforeunload', e => { if (state.pages.length) { e.preventDefault(); e.returnValue = ''; } }); // liste yalnızca bellekte; yenileme her şeyi siler
 $('#optBtn').onclick = () => { const on = $('#bar').classList.toggle('showopts'); $('#optBtn').setAttribute('aria-expanded', on); };
 $('#file').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
 addEventListener('keydown', e => {
@@ -524,6 +550,11 @@ function planInfo(pl){
 
 function renderSheets(){
   const pages = state.pages, pl = plan(pages, $('#lay').value), box = $('#sheets'), two = per() === 2; box.innerHTML = '';
+  const note = document.createElement('p'); note.className = 'info edit-note'; // sayfa düzenleme bu görünümde kapalı: nedeni ve çıkışı söyle
+  note.append('Baskı düzeni önizlemesi: sayfaları burada döndüremez, silemez ya da sıralayamazsın. ');
+  const back = document.createElement('button'); back.className = 'btn'; back.textContent = 'Düzenlemeye dön';
+  back.onclick = () => { $('#lay').value = 'normal'; $('#per').value = '1'; syncLayout(); };
+  note.append(back); box.append(note);
   const info = planInfo(pl);
   if (info){ const p = document.createElement('p'); p.className = 'info'; p.textContent = info; box.append(p); }
   let at = 1;
@@ -541,7 +572,7 @@ function renderSheets(){
         sh.append(hf);
       });
       const cap = document.createElement('div'); cap.className = 'cap';
-      cap.textContent = 'sayfa ' + u.map(p => p ? pages.indexOf(p) + 1 : '–').join(' | ');
+      cap.textContent = 'kaynak sayfa ' + u.map(p => p ? pages.indexOf(p) + 1 : '–').join(' | ');
       w.append(sh, cap); row.append(w);
     });
   });
